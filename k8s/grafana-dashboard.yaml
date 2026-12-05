@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sentiment-dashboard
+  labels:
+    grafana_dashboard: "1"
+data:
+  sentiment.json: |
+    {
+      "uid": "sentiment-service",
+      "title": "Sentiment API",
+      "tags": ["orchestration", "sentiment"],
+      "timezone": "browser",
+      "schemaVersion": 39,
+      "refresh": "15s",
+      "time": { "from": "now-15m", "to": "now" },
+      "panels": [
+        {
+          "id": 1,
+          "type": "timeseries",
+          "title": "Запросы в секунду по Pod",
+          "gridPos": { "x": 0, "y": 0, "w": 24, "h": 8 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "unit": "reqps", "min": 0 }, "overrides": [] },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (pod) (rate(http_server_requests_seconds_count{namespace=\"sentiment\",service=\"sentiment\",endpoint=\"http\",uri=\"/api/sentiment\"}[1m]))",
+              "legendFormat": "{{pod}}",
+              "range": true
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "type": "timeseries",
+          "title": "Pod с доступными метриками",
+          "gridPos": { "x": 0, "y": 8, "w": 24, "h": 8 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "unit": "short", "min": 0, "decimals": 0 }, "overrides": [] },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(up{namespace=\"sentiment\",service=\"sentiment\",endpoint=\"http\"})",
+              "legendFormat": "Доступные Pod",
+              "range": true
+            }
+          ]
+        }
+      ]
+    }
